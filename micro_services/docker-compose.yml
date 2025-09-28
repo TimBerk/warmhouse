@@ -1,0 +1,159 @@
+version: '3.8'
+
+volumes:
+  db_users_data:
+  db_homes_data:
+  db_devices_data:
+  db_telemetry_data:
+  db_telemetry_log:
+
+networks:
+  smart-home-clickhouse-network:
+  smart-home-network:
+    driver: bridge
+
+services:
+  db_users:
+    image: postgres:16-alpine
+    container_name: db_users-postgres
+    healthcheck:
+      test: [ 'CMD-SHELL', 'pg_isready -U users' ]
+      interval: 10s
+      start_period: 40s
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-users}
+      POSTGRES_USER: ${POSTGRES_USER:-users}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-users}
+      PGTZ: ${TIME_ZONE:-Europe/Moscow}
+    volumes:
+      - db_users_data:/var/lib/postgresql/data:rw
+    ports:
+      - '5432:5432'
+    networks:
+      - smart-home-network
+
+  users:
+    build:
+      context: ./users
+      dockerfile: Dockerfile
+    container_name: users-api
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    depends_on:
+      - db_users
+    networks:
+      - smart-home-network
+
+  db_homes:
+    image: postgres:16-alpine
+    container_name: db_homes-postgres
+    healthcheck:
+      test: [ 'CMD-SHELL', 'pg_isready -U homes' ]
+      interval: 10s
+      start_period: 40s
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-homes}
+      POSTGRES_USER: ${POSTGRES_USER:-homes}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-homes}
+      PGTZ: ${TIME_ZONE:-Europe/Moscow}
+    volumes:
+      - db_homes_data:/var/lib/postgresql/data:rw
+    ports:
+      - '5433:5433'
+    networks:
+      - smart-home-network
+
+  homes:
+    build:
+      context: ./homes
+      dockerfile: Dockerfile
+    container_name: homes-api
+    ports:
+      - "8081:8081"
+    restart: unless-stopped
+    depends_on:
+      - db_homes
+    networks:
+      - smart-home-network
+
+  db_devices:
+    image: postgres:16-alpine
+    container_name: db_devices-postgres
+    healthcheck:
+      test: [ 'CMD-SHELL', 'pg_isready -U devices' ]
+      interval: 10s
+      start_period: 40s
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-devices}
+      POSTGRES_USER: ${POSTGRES_USER:-devices}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-devices}
+      PGTZ: ${TIME_ZONE:-Europe/Moscow}
+    volumes:
+      - db_devices_data:/var/lib/postgresql/data:rw
+    ports:
+      - '5434:5434'
+    networks:
+      - smart-home-network
+
+  devices:
+    build:
+      context: ./devices
+      dockerfile: Dockerfile
+    container_name: devices-api
+    ports:
+      - "8082:8082"
+    restart: unless-stopped
+    depends_on:
+      - db_devices
+    networks:
+      - smart-home-network
+
+  db_telemetry:
+    image: clickhouse/clickhouse-server:latest
+    container_name: db_telemetry-clickhouse
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - db_telemetry_data:/var/lib/clickhouse
+      - db_telemetry_log:/var/log/clickhouse-server
+    environment:
+      - CLICKHOUSE_DB=telemetry
+      - CLICKHOUSE_USER=telemetry
+      - CLICKHOUSE_PASSWORD=telemetry
+      - CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1
+    networks:
+      - smart-home-clickhouse-network
+
+  telemetry:
+    build:
+      context: ./telemetry
+      dockerfile: Dockerfile
+      target: web
+    container_name: telemetry-api
+    ports:
+      - "8083:8083"
+    restart: unless-stopped
+    depends_on:
+      - db_telemetry
+    networks:
+      - smart-home-network
+      - smart-home-clickhouse-network
+
+  telemetry-broker:
+    build:
+      context: ./telemetry
+      dockerfile: Dockerfile
+      target: broker
+    container_name: telemetry-broker
+    ports:
+      - "8084:8084"
+    restart: unless-stopped
+    depends_on:
+      - db_telemetry
+    networks:
+      - smart-home-network
+      - smart-home-clickhouse-network
+
+

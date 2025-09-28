@@ -1,0 +1,876 @@
+openapi: 3.0.3
+info:
+  title: FastAPI
+  version: 0.1.0
+paths:
+  /api/v1/auth/:
+    post:
+      tags:
+        - users
+      summary: Auth User
+      operationId: auth_user_api_v1_auth__get
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginSchema'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenSchema'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/profile/:
+    get:
+      tags:
+        - users
+      summary: Get Profile
+      operationId: get_profile_api_v1_profile__get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSchema'
+  /api/v1/addresses/:
+    get:
+      tags:
+        - addresses
+      summary: Get All Addresses
+      description: Получить все адреса с фильтрацией
+      operationId: get_all_addresses_api_v1_addresses__get
+      parameters:
+        - name: country
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+            description: Фильтр по стране
+            title: Country
+          description: Фильтр по стране
+        - name: city
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+            description: Фильтр по городу
+            title: City
+          description: Фильтр по городу
+        - name: timezone
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+            description: Фильтр по часовому поясу
+            title: Timezone
+          description: Фильтр по часовому поясу
+        - name: skip
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            description: Пагинация - пропустить записей
+            default: 0
+            title: Skip
+          description: Пагинация - пропустить записей
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 1000
+            minimum: 1
+            description: Пагинация - лимит записей
+            default: 100
+            title: Limit
+          description: Пагинация - лимит записей
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AddressSchema'
+                title: Response Get All Addresses Api V1 Addresses  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/addresses/{address_id}:
+    get:
+      tags:
+        - addresses
+      summary: Get Address By Id
+      description: Получить адрес по ID
+      operationId: get_address_by_id_api_v1_addresses__address_id__get
+      parameters:
+        - name: address_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Address Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddressSchema'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/houses/:
+    get:
+      tags:
+        - houses
+      summary: Get All Houses
+      description: Получить все дома с фильтрацией
+      operationId: get_all_houses_api_v1_houses__get
+      parameters:
+        - name: owner_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: uuid
+            description: Фильтр по владельцу
+            title: Owner Id
+          description: Фильтр по владельцу
+        - name: address_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: uuid
+            description: Фильтр по адресу
+            title: Address Id
+          description: Фильтр по адресу
+        - name: skip
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            description: Пагинация - пропустить записей
+            default: 0
+            title: Skip
+          description: Пагинация - пропустить записей
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 1000
+            minimum: 1
+            description: Пагинация - лимит записей
+            default: 100
+            title: Limit
+          description: Пагинация - лимит записей
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HouseSchema'
+                title: Response Get All Houses Api V1 Houses  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/houses/{house_id}:
+    get:
+      tags:
+        - houses
+      summary: Get House By Id
+      description: Получить дом по ID
+      operationId: get_house_by_id_api_v1_houses__house_id__get
+      parameters:
+        - name: house_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: House Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HouseSchema'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/device-types/:
+    get:
+      tags:
+        - device-types
+      summary: Get All Device Types
+      description: Получить все типы устройств с опциональной фильтрацией
+      operationId: get_all_device_types_api_v1_device_types__get
+      parameters:
+        - name: is_active
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: boolean
+            description: Фильтр по активности
+            title: Is Active
+          description: Фильтр по активности
+        - name: type
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - $ref: '#/components/schemas/DeviceTypeEnum'
+            description: Фильтр по типу
+            title: Type
+          description: Фильтр по типу
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeviceTypeSchema'
+                title: Response Get All Device Types Api V1 Device Types  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/device-types/{device_type_id}/:
+    get:
+      tags:
+        - device-types
+      summary: Get Device Type By Id
+      description: Получить тип устройства по ID
+      operationId: get_device_type_by_id_api_v1_device_types__device_type_id___get
+      parameters:
+        - name: device_type_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Device Type Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceTypeSchema'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/devices/:
+    get:
+      tags:
+        - devices
+      summary: Get All Devices
+      description: Получить все устройства с фильтрацией и пагинацией
+      operationId: get_all_devices_api_v1_devices__get
+      parameters:
+        - name: house_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: uuid
+            description: Фильтр по дому
+            title: House Id
+          description: Фильтр по дому
+        - name: type_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: uuid
+            description: Фильтр по типу устройства
+            title: Type Id
+          description: Фильтр по типу устройства
+        - name: is_active
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: boolean
+            description: Фильтр по активности
+            title: Is Active
+          description: Фильтр по активности
+        - name: skip
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            description: Пагинация - пропустить записей
+            default: 0
+            title: Skip
+          description: Пагинация - пропустить записей
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 1000
+            minimum: 1
+            description: Пагинация - лимит записей
+            default: 100
+            title: Limit
+          description: Пагинация - лимит записей
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeviceSchema'
+                title: Response Get All Devices Api V1 Devices  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/devices/{device_id}:
+    get:
+      tags:
+        - devices
+      summary: Get Device By Id
+      description: Получить устройство по ID
+      operationId: get_device_by_id_api_v1_devices__device_id__get
+      parameters:
+        - name: device_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Device Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceSchema'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/devices/serial/{serial_number}:
+    get:
+      tags:
+        - devices
+      summary: Get Device By Serial Number
+      description: Получить устройство по серийному номеру
+      operationId: get_device_by_serial_number_api_v1_devices_serial__serial_number__get
+      parameters:
+        - name: serial_number
+          in: path
+          required: true
+          schema:
+            type: string
+            title: Serial Number
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceSchema'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/devices/house/{house_id}/:
+    get:
+      tags:
+        - devices
+      summary: Get Devices By House
+      description: Получить все устройства в конкретном доме
+      operationId: get_devices_by_house_api_v1_devices_house__house_id___get
+      parameters:
+        - name: house_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: House Id
+        - name: is_active
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: boolean
+            description: Фильтр по активности
+            title: Is Active
+          description: Фильтр по активности
+        - name: device_type
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - $ref: '#/components/schemas/DeviceTypeEnum'
+            description: Фильтр по категории типа
+            title: Device Type
+          description: Фильтр по категории типа
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeviceSchema'
+                title: Response Get Devices By House Api V1 Devices House  House Id   Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/telemetry/:
+    get:
+      tags:
+        - telemetry
+      summary: Get All Telemetry
+      description: Получить все телеметрические данные с фильтрацией
+      operationId: get_all_telemetry_api_v1_telemetry__get
+      parameters:
+        - name: device_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: uuid
+            description: Фильтр по устройству
+            title: Device Id
+          description: Фильтр по устройству
+        - name: type
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - $ref: '#/components/schemas/DeviceTypeEnum'
+            description: Фильтр по типу данных
+            title: Type
+          description: Фильтр по типу данных
+        - name: is_active
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: boolean
+            description: Фильтр по активности
+            title: Is Active
+          description: Фильтр по активности
+        - name: start_date
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: date-time
+            description: Начальная дата
+            title: Start Date
+          description: Начальная дата
+        - name: end_date
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: date-time
+            description: Конечная дата
+            title: End Date
+          description: Конечная дата
+        - name: skip
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            description: Пагинация - пропустить записей
+            default: 0
+            title: Skip
+          description: Пагинация - пропустить записей
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 10000
+            minimum: 1
+            description: Пагинация - лимит записей
+            default: 100
+            title: Limit
+          description: Пагинация - лимит записей
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TelemetryDataSchema'
+                title: Response Get All Telemetry Api V1 Telemetry  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/telemetry/{telemetry_id}:
+    get:
+      tags:
+        - telemetry
+      summary: Get Telemetry By Id
+      description: Получить телеметрические данные по ID
+      operationId: get_telemetry_by_id_api_v1_telemetry__telemetry_id__get
+      parameters:
+        - name: telemetry_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Telemetry Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelemetryDataSchema'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    LoginSchema:
+      properties:
+        login:
+          type: string
+          title: Login
+        password:
+          type: string
+          title: Password
+      type: object
+      required:
+        - login
+        - password
+      title: LoginSchema
+    TokenSchema:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+      type: object
+      required:
+        - access_token
+      title: TokenSchema
+    UserRoleEnum:
+      type: string
+      enum:
+        - client
+        - manager
+        - service
+      title: UserRoleEnum
+    UserSchema:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        email:
+          type: string
+          title: Email
+        first_name:
+          type: string
+          title: First Name
+        last_name:
+          type: string
+          title: Last Name
+        phone:
+          anyOf:
+            - type: string
+          title: Phone
+        state:
+          $ref: '#/components/schemas/UserStateEnum'
+        roles:
+          items:
+            $ref: '#/components/schemas/UserRoleEnum'
+          type: array
+          title: Roles
+      type: object
+      required:
+        - id
+        - email
+        - first_name
+        - last_name
+        - phone
+        - state
+        - roles
+      title: UserSchema
+    UserStateEnum:
+      type: string
+      enum:
+        - pending
+        - active
+        - inactive
+        - deleted
+        - blocked
+      title: UserStateEnum
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+              - type: string
+              - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+        - loc
+        - msg
+        - type
+      title: ValidationError
+    AddressSchema:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        country:
+          type: string
+          title: Country
+        city:
+          type: string
+          title: City
+        street:
+          type: string
+          title: Street
+        number:
+          type: string
+          title: Number
+        timezone:
+          type: string
+          title: Timezone
+        latitude:
+          type: string
+          title: Latitude
+        longitude:
+          type: string
+          title: Longitude
+      type: object
+      required:
+        - id
+        - country
+        - city
+        - street
+        - number
+        - timezone
+        - latitude
+        - longitude
+      title: AddressSchema
+    HouseSchema:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        owner_id:
+          type: string
+          format: uuid
+          title: Owner Id
+        address_id:
+          type: string
+          format: uuid
+          title: Address Id
+        name:
+          type: string
+          title: Name
+        description:
+          anyOf:
+            - type: string
+          title: Description
+      type: object
+      required:
+        - id
+        - owner_id
+        - address_id
+        - name
+        - description
+      title: HouseSchema
+    DeviceSchema:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        type_id:
+          type: string
+          format: uuid
+          title: Type Id
+        house_id:
+          type: string
+          format: uuid
+          title: House Id
+        serial_number:
+          type: string
+          title: Serial Number
+        name:
+          type: string
+          title: Name
+        is_active:
+          type: boolean
+          title: Is Active
+      type: object
+      required:
+        - id
+        - type_id
+        - house_id
+        - serial_number
+        - name
+        - is_active
+      title: DeviceSchema
+    DeviceTypeEnum:
+      type: string
+      enum:
+        - motion
+        - smoke
+        - gas_leak
+        - light
+        - humidity
+        - temperature
+        - water_leak
+        - contract
+        - pressure
+        - stream
+      title: DeviceTypeEnum
+    DeviceTypeSchema:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        name:
+          type: string
+          title: Name
+        type:
+          $ref: '#/components/schemas/DeviceTypeEnum'
+        is_active:
+          type: boolean
+          title: Is Active
+      type: object
+      required:
+        - id
+        - name
+        - type
+        - is_active
+      title: DeviceTypeSchema
+    TelemetryDataSchema:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        device_id:
+          type: string
+          format: uuid
+          title: Device Id
+        value:
+          type: number
+          title: Value
+        type:
+          $ref: '#/components/schemas/DeviceTypeEnum'
+        is_active:
+          type: boolean
+          title: Is Active
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+        - id
+        - device_id
+        - value
+        - type
+        - is_active
+        - created_at
+      title: TelemetryDataSchema
