@@ -48,19 +48,9 @@
 
 ### 5. Визуализация контекста системы—диаграмма С4
 
-**Диаграмма контекста (System Context)**
-
-<img src="./schemas/as-is/SystemContext.svg">
-
 **Диаграмма контейнеров (Containers)**
 
 <img src="./schemas/as-is/Container.svg">
-
-**Диаграмма компонентов (Components)**
-
-<img src="./schemas/as-is/ComponentServer.svg">
-
-<img src="./schemas/as-is/ComponentAPI.svg">
 
 **Диаграмма кода (Code)**
 
@@ -104,9 +94,9 @@ SensorHandler --> TemperatureService
 
 # Задание 2. **Проектирование микросервисной архитектуры**
 
-**Диаграмма контейнеров (System Context)**
+**System Landscape**
 
-<img src="./schemas/to-be/SystemContext.svg">
+<img src="./schemas/to-be/SystemLandscape.svg">
 
 **Диаграмма контейнеров (Containers)**
 
@@ -114,11 +104,7 @@ SensorHandler --> TemperatureService
 
 **Диаграмма компонентов (Components)**
 
-<img src="./schemas/to-be/ComponentUser.svg">
-
-<img src="./schemas/to-be/ComponentDevice.svg">
-
-<img src="./schemas/to-be/ComponentTelemetry.svg">
+<img src="./schemas/to-be/Component.svg">
 
 **Диаграмма кода (Code)**
 
