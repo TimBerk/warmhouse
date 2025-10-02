@@ -1,0 +1,98 @@
+Enum user_state {
+    pending
+    active
+    inactive
+    deleted
+    blocked
+}
+
+Enum user_role {
+    client
+    manager
+    service
+}
+
+Enum device_type {
+    motion [note: 'Движение']
+    smoke [note: 'Дым']
+    gas_leak [note: 'Утечка газа']
+    light [note: 'Освещение']
+    humidity [note: 'Влажность']
+    temperature [note: 'Температура']
+    water_leak [note: 'Протечка']
+    contract [note: 'Открытие']
+    pressure [note: 'Давления']
+    stream [note: 'Видео/аудио контент']
+}
+
+table User {
+    id guid [pk]
+    email string [unique, not null]
+    first_name string [not null]
+    last_name string [not null]
+    phone string
+    state user_state [default: 'active']
+    roles user_role [default: 'client']
+    created_at timestamp [default: `now()`]
+    updated_at timestamp [default: `now()`]
+
+    note: 'Пользователи'
+}
+
+table Address {
+    id guid [pk]
+    country string
+    city string
+    street string
+    number string
+    timezone varchar(50) [default: 'UTC']
+    latitude latitude
+    longitude longitude
+
+    note: 'Адреса'
+}
+
+
+table House {
+    id guid [pk]
+    owner_id guid [ref: > User.id]
+    address_id  guid [ref: - Address.id]
+    name string
+    description text
+
+    created_at timestamp [default: `now()`]
+    updated_at timestamp [default: `now()`]
+
+    note: 'Дома'
+}
+
+table DeviceType {
+    id guid [pk]
+    name string
+    type device_type [default: 'temperature']
+    is_active bool
+
+    note: 'Тип датчика'
+}
+
+table Device {
+    id guid [pk]
+    type_id guid [ref: > DeviceType.id]
+    house_id guid [ref: > House.id]
+    serial_number string
+    name string
+    is_active bool
+
+    note: 'Датчик'
+}
+
+table TelemetryData {
+    id guid [pk]
+    device_id guid [ref: > Device.id]
+    value number
+    type device_type [default: 'temperature']
+    is_active bool
+    created_at timestamp [default: `now()`]
+
+    note: 'Данные телеметрии'
+}

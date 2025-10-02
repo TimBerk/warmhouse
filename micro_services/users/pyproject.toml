@@ -1,0 +1,32 @@
+[project]
+name = "users"
+version = "0.1.0"
+description = "Service for manage users"
+readme = "README.md"
+requires-python = ">=3.13"
+
+dependencies = [
+    "fastapi[standard]>=0.117.0",
+    "pydantic>=2.11.9",
+    "pydantic-settings>=2.10.1",
+    "uvicorn>=0.36.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.13.1",
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "C", "I", "W"]
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+multiline-quotes = "single"
+docstring-quotes = "single"
